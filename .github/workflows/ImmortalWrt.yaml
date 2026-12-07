@@ -118,6 +118,7 @@ jobs:
           # and luci-app-argon-config must not be added (the theme ships it).
           grep -q 'immortalwrt/packages' feeds.conf.default || { echo "feeds.conf.default is not ImmortalWrt's"; exit 1; }
           grep -q 'immortalwrt/luci' feeds.conf.default || { echo "feeds.conf.default has no ImmortalWrt luci feed"; exit 1; }
+          rm -rf package/feeds         
           ./scripts/feeds update -a
           ./scripts/feeds install -a -f
           make defconfig -j$(nproc)
