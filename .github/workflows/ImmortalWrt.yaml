@@ -121,7 +121,7 @@ jobs:
           grep -q 'immortalwrt/luci' feeds.conf.default || { echo "feeds.conf.default has no ImmortalWrt luci feed"; exit 1; }
           rm -rf package/feeds         
           ./scripts/feeds update -a
-          ./scripts/feeds install -a -f
+          ./scripts/feeds install -a
           # NOTE: do NOT run `make defconfig` here. It must run AFTER the seed
           # is installed in the "Setup configuration" step. Running it first here
           # pre-populates .config with upstream defaults; the later seed step then
