@@ -1,3 +1,4 @@
+
 name: Build ImmortalWrt 25.12 (qualcommax/ipq50xx, jdcloud re-cs-03)
 
 permissions:
@@ -121,8 +122,12 @@ jobs:
           rm -rf package/feeds         
           ./scripts/feeds update -a
           ./scripts/feeds install -a -f
-          make defconfig 
-          make download -j$(nproc)
+          # NOTE: do NOT run `make defconfig` here. It must run AFTER the seed
+          # is installed in the "Setup configuration" step. Running it first here
+          # pre-populates .config with upstream defaults; the later seed step then
+          # collides with them, producing the "override: ... changes choice state"
+          # warnings and the fatal olddefconfig Error 1. Source download is also
+          # deferred to the dedicated "Download packages" step below.
           #git clone https://github.com/jerrykuku/luci-app-argon-config.git package/feeds/luci/luci-app-argon-config
           #git clone https://github.com/jerrykuku/luci-theme-argon.git package/feeds/luci/luci-theme-argon
           git clone https://github.com/kenzok8/openwrt-clashoo.git package/openwrt-clashoo
@@ -133,11 +138,19 @@ jobs:
       - name: Setup configuration and custom files
         run: |
           df -hT
-          # The seed must end with a newline, otherwise `cat` glues its last line
-          # onto the next append and both symbols are silently lost.
-          cat builder_repo/${{ env.CONFIG_FILE }} >> .config
-          echo "" >> .config
-          make defconfig -j$(nproc)
+          # Install the seed as the BASE .config (OVERWRITE, not append).
+          # The old `cat ... >> .config` ran AFTER a premature `make defconfig`,
+          # so every choice symbol (TARGET_*, *_STACKPROTECTOR, LUA_ECO_OPENSSL,
+          # and the wpad / apk / libustream / dnsmasq / ip mutually-exclusive
+          # pairs) ended up twice in .config with conflicting values ->
+          # "override: ... changes choice state" warnings, then a fatal
+          # olddefconfig Error 1. A plain overwrite keeps exactly one value per
+          # symbol; the `make defconfig` right after fills in everything the seed
+          # does not list. The seed must end with a newline so its last symbol is
+          # not glued onto the next line and silently dropped.
+          cp builder_repo/${{ env.CONFIG_FILE }} .config
+          printf '\n' >> .config
+          make defconfig
           # olddefconfig takes defaults for any symbol the seed did not cover,
           # without prompting -- safe in a non-interactive runner.
           make olddefconfig
