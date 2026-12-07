@@ -124,7 +124,7 @@ jobs:
           make defconfig 
           make download -j$(nproc)
           #git clone https://github.com/jerrykuku/luci-app-argon-config.git package/feeds/luci/luci-app-argon-config
-          git clone https://github.com/jerrykuku/luci-theme-argon.git package/feeds/luci/luci-theme-argon
+          #git clone https://github.com/jerrykuku/luci-theme-argon.git package/feeds/luci/luci-theme-argon
           git clone https://github.com/kenzok8/openwrt-clashoo.git package/openwrt-clashoo
           git clone https://github.com/vernesong/OpenClash.git package/luci-app-openclash          
           #git clone https://github.com/k-szuster/luci-access-control.git package/luci-app-accesscontrol
