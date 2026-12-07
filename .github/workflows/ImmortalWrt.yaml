@@ -119,7 +119,7 @@ jobs:
           grep -q 'immortalwrt/packages' feeds.conf.default || { echo "feeds.conf.default is not ImmortalWrt's"; exit 1; }
           grep -q 'immortalwrt/luci' feeds.conf.default || { echo "feeds.conf.default has no ImmortalWrt luci feed"; exit 1; }
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
+          ./scripts/feeds install -a -f
           make defconfig -j$(nproc)
           git clone https://github.com/jerrykuku/luci-app-argon-config.git package/feeds/luci/luci-app-argon-config
           git clone https://github.com/kenzok8/openwrt-clashoo.git package/openwrt-clashoo
